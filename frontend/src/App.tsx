@@ -23,6 +23,7 @@ import { displayPort, formatValue, resolveSelectedPort } from "./data";
 import TrendChart from "./components/TrendChart";
 export default function App() {
   const t = useTelemetry();
+  const [limits,setLimits]=useState<(number|null)[]>();
   const rate = receivedRate(t.history, t.now);
   const [selected, setSelected] = useState("");
   const [review, setReview] = useState<{history: typeof t.history; now: number} | null>(null);
@@ -72,7 +73,7 @@ export default function App() {
           <button aria-pressed={!!review} onClick={() => {if(!review)setSaved(null);setReview(review ?? {history:t.history, now:Date.now()})}}>问诊模式</button>
         </div>
       </header>
-      {window.bridgeDoctor && <Experiments ready={!t.stale} open={record=>{
+      {window.bridgeDoctor && <Experiments onLimits={setLimits} ready={!t.stale} open={record=>{
         setSaved(record);
         setReview(record?{history:[],now:Date.now()}:null);
       }}/>}
@@ -323,7 +324,7 @@ export default function App() {
                 </span>
               ))}
             </div>
-            <TrendChart history={t.history} now={t.now} kind="acceleration" />
+            <TrendChart limits={limits} history={t.history} now={t.now} kind="acceleration" />
           </article>
           <article className="chart-card">
             <div className="chart-heading">

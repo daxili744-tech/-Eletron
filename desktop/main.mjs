@@ -59,9 +59,9 @@ else {
     });
     handle("records", async (action,id,name) => {
       if (action==="list") return records.list();
-      if (action==="start") {
+      if (action==="start" || action==="calibrate") {
         if (!manager.status.connected || manager.status.stale) throw Error("请先连接设备并等待有效数据");
-        return records.start();
+        return records.start(Date.now(),action==="calibrate");
       }
       if (action==="stop") return records.stop();
       if (records.active) throw Error("请先停止记录");

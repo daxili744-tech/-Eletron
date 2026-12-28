@@ -38,7 +38,7 @@ export function TimeWindow({duration,children}:{duration:number;children:ReactNo
 }
 
 export const colors=["#c52878","#147e76","#7254ae","#bf6916"];
-type Trace={name:string;data:Point[];step?:boolean;color?:string};
+type Trace={limit?:number;name:string;data:Point[];step?:boolean;color?:string};
 export function WaveView({traces,label,range}:{traces:Trace[];label:string;range:RangeMs}) {
   const host=useRef<HTMLDivElement>(null);
   const chart=useRef<ReturnType<typeof init>|null>(null);
@@ -103,8 +103,15 @@ export function WaveView({traces,label,range}:{traces:Trace[];label:string;range
         axisPointer:{label:{formatter:(p:{value:number})=>seconds(p.value)+" 秒"}},
         axisLabel:{formatter:(v:number)=>seconds(v)+"s",hideOverlap:true},splitLine:{show:false}},
       yAxis:{type:"value",scale:true,splitNumber:4,splitLine:{lineStyle:{color:"#e9ded4"}}},
-      series:traces.map(t=>({name:t.name,type:"line",data:t.data,step:t.step?"end":false,
-        showSymbol:t.data.length<30,symbolSize:5,lineStyle:{width:1.6},color:t.color}))
+      series:traces.flatMap(t=>{
+        const line={name:t.name,type:"line",data:t.data,step:t.step?"end":false,
+          showSymbol:t.data.length<30,symbolSize:5,lineStyle:{width:1.6},color:t.color};
+        const limit=t.limit;
+        if(limit===undefined || !t.data.some(([,v])=>v!==null && v>limit)) return [line];
+        return [line,{...line,name:t.name+" · 超限",silent:true,tooltip:{show:false},
+          color:"#e76500",showSymbol:true,symbol:"circle",symbolSize:4,lineStyle:{width:2.5},
+          data:t.data.map(([x,v])=>[x,v!==null && v>limit?v:null] as Point)}];
+      })
     },{lazyUpdate:true,replaceMerge:["series"]});
     return ()=>{instance.off("finished",painted)};
   },[traces,range]);

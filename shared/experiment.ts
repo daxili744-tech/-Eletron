@@ -14,6 +14,7 @@ export interface Channel {
 }
 export interface Metadata {
   version: "1.0";
+  baseline_ms?: 10000;
   model_id: string;
   start_time: string;
   end_time: string;
@@ -35,6 +36,7 @@ function validate(meta: Metadata) {
   function check(ok: unknown, field: string) {
     if (!ok) throw new Error("meta.json: " + field + " 无效");
   }
+  check(meta?.baseline_ms===undefined || meta.baseline_ms===10000,"baseline_ms");
   check(meta?.version === "1.0", "version");
   check(typeof meta.model_id === "string" && meta.model_id.trim(), "model_id");
   for (const key of ["start_time", "end_time"] as const) {

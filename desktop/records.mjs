@@ -1,3 +1,4 @@
+import { baseline } from "../backend/dist/shared/statistics.js";
 import { DatabaseSync } from "node:sqlite";
 import { importExperiment, exportExperiment } from "../backend/dist/shared/experiment.js";
 
@@ -41,15 +42,16 @@ export class Records {
   list() {
     return this.db.prepare("SELECT * FROM experiments ORDER BY id DESC").all().map(row => {
       const meta = JSON.parse(row.meta);
-      return {id:row.id, name:row.name, state:row.state, start:meta.start_time,
+      return {id:row.id, calibration:row.id===this.active?.id && this.active.calibrate?10000:meta.baseline_ms, limits:row.id===this.active?.id?this.active.limits:undefined, name:row.name, state:row.state, start:meta.start_time,
         duration:Date.parse(meta.end_time)-Date.parse(meta.start_time)};
     });
   }
-  start(start = Date.now()) {
+  start(start = Date.now(), calibrate=false) {
     if (this.active) throw Error("正在记录");
     const meta = {version:"1.0",model_id:"Arduino UNO",start_time:iso(start),end_time:iso(start),channels:[]};
+
     const id = this.insert.run("实验 " + new Date(start).toLocaleString("zh-CN"),JSON.stringify(meta),"记录中").lastInsertRowid;
-    this.active = {id,start,meta,lastTemp:-2000,lastAccel:-1};
+    this.active = {id,start,meta,calibrate,lastTemp:-2000,lastAccel:-1};
     return id;
   }
   record(frame) {
@@ -98,10 +100,17 @@ export class Records {
       a.tilt=frame.tilted;
     }
     a.meta.end_time=iso(a.start+Math.max(t,a.lastAccel));
+    if (a.calibrate && t>=10000) a.meta.baseline_ms=10000;
     this.transaction(()=>{
       if (rows.length) this.append.run(a.id,rows.join("\r\n")+"\r\n");
       this.update.run(JSON.stringify(a.meta),a.id);
     });
+    if(a.meta.baseline_ms && !a.limits && t>=10000) {
+      const files=this.files(a.id,true);
+      const data=importExperiment(files.metaJson,files.dataCsv);
+      a.limits=Object.fromEntries([...data.series].map(([id,s])=>
+        [id,s.values.map((_,j)=>baseline(s,j)?.limit ?? null)]));
+    }
   }
   stop(state="已保存") {
     if (!this.active) return;
@@ -120,9 +129,9 @@ export class Records {
       return id;
     });
   }
-  files(id) {
+  files(id,allowActive=false) {
     const row=this.db.prepare("SELECT meta FROM experiments WHERE id=?").get(id);
-    if (!row || id===this.active?.id) throw Error("请选择已结束的实验");
+    if (!row || (!allowActive && id===this.active?.id)) throw Error("请选择已结束的实验");
     const parts=this.db.prepare("SELECT csv FROM chunks WHERE experiment=? ORDER BY id").all(id);
     return {metaJson:row.meta,dataCsv:header+parts.map(p=>p.csv).join("")};
   }

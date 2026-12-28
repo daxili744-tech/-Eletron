@@ -2,7 +2,8 @@ import type { ReceivedTelemetry } from "../../../shared/protocol";
 import {chartPoints} from "../data";
 import {WaveView,useView,colors} from "./WaveView";
 
-export default function TrendChart({history,now,kind}:{
+export default function TrendChart({history,now,kind,limits}:{
+  limits?:(number|null)[];
   history:ReceivedTelemetry[]; now:number; kind:"acceleration"|"angle";
 }) {
   const view=useView();
@@ -16,6 +17,6 @@ export default function TrendChart({history,now,kind}:{
     <div className="chart-legend">{names.map((name,i)=><span key={name}>
       <i style={{background:colors[i]}}/>{name}</span>)}<small>{accel?"m/s²":"°"}</small></div>
     <WaveView label={accel?"三轴加速度":"静态倾角"} range={range}
-      traces={keys.map((k,i)=>({name:names[i],data:points.map(p=>[p.time-origin,p[k]])}))}/>
+      traces={keys.map((k,i)=>({name:names[i],limit:limits?.[i]!=null?limits[i]*9.80665:undefined,data:points.map(p=>[p.time-origin,p[k]])}))}/>
   </>;
 }

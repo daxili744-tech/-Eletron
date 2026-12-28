@@ -1,11 +1,12 @@
-import { memo, useEffect, useState } from "react";
+import {channels,Statistics} from "./Statistics";
+import { memo, useMemo, useEffect, useState } from "react";
 import {WaveView,useView,colors} from "./WaveView";
 import {visiblePoints} from "../wave";
 import { importExperiment, type Experiment } from "../../../shared/experiment";
 
-type Row = { id:number; name:string; state:string; start:string; duration:number };
+type Row = { calibration?:number; limits?:Record<string,(number|null)[]>; id:number; name:string; state:string; start:string; duration:number };
 export type Saved = { name:string; data:Experiment };
-export function Experiments({ready,open}: {ready:boolean;open:(record:Saved|null)=>void}) {
+export function Experiments({ready,open,onLimits}: {onLimits:(limits?: (number|null)[])=>void;ready:boolean;open:(record:Saved|null)=>void}) {
   const api=window.bridgeDoctor!;
   const [rows,setRows]=useState<Row[]>([]);
   const [show,setShow]=useState(false);
@@ -14,6 +15,7 @@ export function Experiments({ready,open}: {ready:boolean;open:(record:Saved|null
   const [edit,setEdit]=useState(0);
   const [name,setName]=useState("");
   const active=rows.find(row=>row.state==="记录中");
+  useEffect(()=>onLimits(active?.limits?.CH1),[active,onLimits]);
   useEffect(()=>{
     let alive=true;
     const refresh=()=>api.records("list").then(data=>{if(alive)setRows(data)}).catch(e=>setNote(String(e)));
@@ -29,7 +31,7 @@ export function Experiments({ready,open}: {ready:boolean;open:(record:Saved|null
       const result=await api.records(action,row?.id,name);
       const updated:Row[]=await api.records("list");
       setRows(updated);
-      if (action==="start") {open(null);setShow(false)}
+      if (action==="start" || action==="calibrate") {open(null);setShow(false)}
       if (action==="stop" && !result) setNote("未收到新样本，未生成记录。");
       if (action==="stop" || (action==="import" && result)) setShow(true);
       if (action==="export" && result) setNote("已导出到 "+result);
@@ -48,6 +50,8 @@ export function Experiments({ready,open}: {ready:boolean;open:(record:Saved|null
       <strong>{active?"● 记录中 · "+Math.floor(active.duration/1000)+" 秒":"本机实验"}</strong>
       <button className="primary-button" disabled={busy||(!active&&!ready)}
         onClick={()=>run(active?"stop":"start")}>{active?"停止并问诊":"开始记录"}</button>
+      {!active && <button disabled={busy||!ready} onClick={()=>run("calibrate")}>录制 10 秒健康基线</button>}
+      {active?.calibration && <strong>{active.limits?"基线已完成 · 可操作模型":"请保持模型静止 · "+Math.max(0,Math.ceil((10000-active.duration)/1000))+" 秒"}</strong>}
       <button disabled={busy} onClick={()=>setShow(!show)}>{show?"收起列表":"历史记录"} · {rows.length}</button>
       <button disabled={busy||!!active} onClick={()=>run("import")}>导入实验</button>
       <small>{active?"断连或满一小时自动结束":ready?"可开始新实验":"连接设备后可记录，也可导入或回看实验"}</small>
@@ -73,19 +77,23 @@ export function Experiments({ready,open}: {ready:boolean;open:(record:Saved|null
   </section>
 }
 
-const labels={acceleration:["X 轴","Y 轴","Z 轴"],temperature_humidity:["温度","湿度"],tilt:["倾斜报警"],displacement:["相对位移"]};
 export const SavedCharts=memo(function SavedCharts({data}:{data:Experiment}) {
   const {range}=useView()!;
-  return <section className="charts-grid">{data.meta.channels.flatMap(c=>{
-    const s=data.series.get(c.channel_id)!;
-    return s.values.map((values,j)=>{
-      const step=c.sensor_type==="tilt";
-      const points=visiblePoints(s.timestamps,values,range,step);
-      const title=labels[c.sensor_type][j]+" ("+c.units[j]+")";
-      return <article className="chart-card" key={c.channel_id+j}>
-        <h3>{c.channel_id} · {title}</h3><small>{values.length} 个原始样本 · 时间（秒）</small>
-        <WaveView label={title} range={range} traces={[{name:title,data:points,step,color:colors[j]}]}/>
+  const axes=useMemo(()=>channels(data),[data]);
+  const [limits,setLimits]=useState<Record<string,number>>({});
+  return <>
+    <Statistics axes={axes} limits={limits} adjust={(key,value)=>setLimits(prev=>{
+      const next={...prev};
+      if(value===undefined) delete next[key]; else next[key]=value;
+      return next;
+    })}/>
+    <section className="charts-grid">{axes.map(({s,j,key,name,unit,step,base})=>{
+      const points=visiblePoints(s.timestamps,s.values[j],range,step);
+      const title=name+" ("+unit+")";
+      return <article className="chart-card" key={key}>
+        <h3>{title}</h3><small>{s.values[j].length} 个原始样本 · 时间（秒）</small>
+        <WaveView label={title} range={range} traces={[{name:title,data:points,step,color:colors[j],limit:limits[key]??base?.limit}]}/>
       </article>
-    })
-  })}</section>
+    })}</section>
+  </>;
 });

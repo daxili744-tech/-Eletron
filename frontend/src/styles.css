@@ -813,3 +813,23 @@ footer > small {
 .time-hints { justify-content:space-between; color:#685760; font-size:12px }
 .review .plot { height:235px }
 @media(max-width:720px){.review .charts-grid{grid-template-columns:1fr}.time-tools{padding:14px}}
+.stats-panel { background:#fffbf1; border:1px solid var(--line); margin-bottom:18px; padding:20px 24px }
+.stats-panel h2 { margin:0 12px 0 0; font-size:19px }
+.stats-panel small,.stats-panel dt { color:#715e67 }
+.threshold { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:12px; margin-top:14px; background:#fff1de; font-size:13px }
+.threshold input { width:125px; padding:6px; border:1px solid #b8a59b; background:white }
+.threshold strong { color:#aa4800 }
+.threshold button { height:30px; font-size:12px }
+.stats-layout { display:grid; grid-template-columns:1.3fr 1fr; gap:24px; align-items:center }
+.stats-layout dl { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line) }
+.stats-layout dl div { padding:12px; background:#fffbf1 }
+.stats-layout dt { font-size:12px }
+.stats-layout dd { margin:4px 0 0; font-size:19px; font-variant-numeric:tabular-nums }
+.stats-layout dd small,.distribution { font-size:12px }
+.bars { height:132px; margin:30px 0 8px; border-bottom:1px solid #81707a; display:flex; gap:2px; align-items:end }
+.bars div { background:#d23e82; flex:1; position:relative }
+.bars div:hover { background:#147e76 }
+.bars small { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); font-size:10px }
+.stats-panel details { border-top:1px solid var(--line); padding:12px 0 }
+.stats-panel summary { cursor:pointer; font-weight:bold }
+@media(max-width:900px){.stats-layout{grid-template-columns:1fr}.distribution{margin-bottom:14px}}

@@ -1,6 +1,6 @@
 // Only runs with --smoke-test --wave-test and an in-memory database.
 export function seed(records) {
-  const meta={version:"1.0",model_id:"波形自检",start_time:new Date(0).toISOString(),
+  const meta={version:"1.0",baseline_ms:10000,model_id:"波形自检",start_time:new Date(0).toISOString(),
     end_time:new Date(3600000).toISOString(),channels:[{channel_id:"A",sensor_type:"acceleration",
       position:"跨中",sample_rate_hz:200,units:["g","g","g"]}]};
   const lines=["timestamp_ms,channel_id,sensor_type,v1,v2,v3,quality"];
@@ -24,6 +24,15 @@ export async function check() {
   const charts=()=>Array.from(document.querySelectorAll(".review .wave-canvas"));
   const synced=prev=>charts().length===3 && charts().every(c=>c.dataset.window && c.dataset.window!==prev && c.dataset.window===charts()[0].dataset.window);
   await wait(()=>synced(""));
+  if(document.querySelectorAll(".stats-layout dd").length!==9 || !document.querySelector(".bars div"))
+    throw Error("统计或分布图未显示");
+  const limit=document.querySelector(".threshold input");
+  if(!limit?.value) throw Error("未计算健康基线");
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(limit,"10");
+  limit.dispatchEvent(new Event("input",{bubbles:true}));
+  await wait(()=>document.querySelector(".threshold strong")?.textContent.includes("110768"));
+  button("恢复自动值").click();
+  await wait(()=>document.querySelector(".threshold strong")?.textContent==="超限 0 点");
   const el=charts()[0], rect=el.getBoundingClientRect();
   const drag=()=>{
     for(const [type,x] of [["pointerdown",150],["pointermove",320],["pointerup",320]])
