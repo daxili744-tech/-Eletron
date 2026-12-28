@@ -1,0 +1,7 @@
+timestamp_ms,channel_id,sensor_type,v1,v2,v3,quality
+0,CH2,displacement,0,,,0
+0,CH4,tilt,0,,,0
+100,CH2,displacement,1.2,,,0
+200,CH2,displacement,50,,,1
+300,CH2,displacement,52,,,2
+302,CH4,tilt,1,,,0

@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "model_id": "演示桥梁",
+  "start_time": "2026-12-01T00:00:00.000Z",
+  "end_time": "2026-12-01T00:00:01.000Z",
+  "channels": [
+    {"channel_id":"CH2","sensor_type":"displacement","units":["mm"],"sample_rate_hz":10,"position":"跨中"},
+    {"channel_id":"CH4","sensor_type":"tilt","units":["0/1"],"sample_rate_hz":null,"position":"桥塔"}
+  ]
+}
