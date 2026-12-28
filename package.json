@@ -1,0 +1,24 @@
+{
+  "name": "bridge-doctor",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "typecheck": "tsc -p backend/tsconfig.json --noEmit && tsc -p frontend/tsconfig.json",
+    "test": "node --experimental-strip-types --test backend/tests/*.test.ts frontend/tests/data.test.ts",
+    "test:sites": "npm run test:sites -w frontend"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "concurrently": "^9.2.1",
+    "@types/node": "^24.0.0"
+  }
+}

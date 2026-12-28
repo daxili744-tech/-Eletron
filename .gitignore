@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+.vite/
+.superpowers/
+.workbuddy/
+frontend/.sites-runtime/
+*.log
+/新需求/

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>“桥梁医生”传感监测系统和接线使用说明</title>
+  <style>
+    :root{--pink:#ff4fa4;--pink2:#ff83bf;--ink:#482b3c;--muted:#7f6675;--paper:#fffaf1;--card:#fff;--line:#ffd0e5;--soft:#fff0f7;--ok:#16856b;--warn:#b75410}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#fff6e5 0,#fff 36%,#fff3f8 100%);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.75}
+    .hero{padding:56px 24px 48px;background:radial-gradient(circle at 85% 15%,#ffb8d7 0 8%,transparent 9%),linear-gradient(135deg,#fff7e9,#ffe3f1);border-bottom:3px solid var(--pink)}
+    .wrap{max-width:1040px;margin:auto}.eyebrow{color:var(--pink);font-weight:800;letter-spacing:.16em}.hero h1{font-size:clamp(32px,6vw,58px);line-height:1.12;margin:.25em 0}.hero p{max-width:760px;font-size:18px;color:var(--muted)}
+    nav{position:sticky;top:0;z-index:2;background:#fffdf8e8;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}nav .wrap{display:flex;gap:10px;overflow:auto;padding:12px 20px}nav a{white-space:nowrap;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:14px}nav a:hover{background:var(--soft);color:var(--pink)}
+    main{padding:28px 20px 70px}section{margin:26px 0 40px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px);box-shadow:0 14px 40px #b5487912}h2{font-size:28px;margin:0 0 18px;color:#cc3179}h3{margin:24px 0 8px;color:#a43169}h4{margin:0 0 6px}a{color:#c82e75}code,kbd{background:#fff0f7;border:1px solid #ffd2e7;border-radius:6px;padding:2px 6px;font-family:Consolas,monospace}.steps{counter-reset:s}.step{position:relative;padding:0 0 22px 48px}.step:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;width:31px;height:31px;display:grid;place-items:center;background:var(--pink);color:#fff;border-radius:50%;font-weight:800}
+    .prompt{position:relative;background:#311d29;color:#fff8fc;border-radius:14px;padding:20px;overflow:auto}.prompt code{background:none;border:0;color:inherit;padding:0;white-space:pre-wrap}.tag{display:inline-block;border-radius:99px;padding:2px 10px;background:var(--soft);color:#ba2e70;font-size:13px;font-weight:700}.notice{border-left:5px solid var(--pink);background:var(--soft);padding:13px 16px;border-radius:8px}.warn{border-left-color:#f39a4a;background:#fff7ec;color:#7b4213}.ok{border-left-color:#39b798;background:#effbf7;color:#176c59}
+    img.overview{display:block;width:100%;max-height:720px;object-fit:contain;background:#f5eadf;border:1px solid var(--line);border-radius:18px;margin:0 auto 22px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.module{border:1px solid var(--line);border-radius:16px;padding:18px;background:linear-gradient(145deg,#fff,#fff8fb)}.module .num{float:right;font-size:38px;line-height:1;color:#ffd0e6;font-weight:900}.module p{margin:6px 0}.mapping{color:#b42e6d;font-weight:700}
+    .table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:720px}th,td{border-bottom:1px solid #f2d7e3;text-align:left;padding:12px 10px;vertical-align:top}th{background:#fff0f7;color:#a72d67}ul{padding-left:22px}.checklist li{margin:.35em 0}.footer{text-align:center;color:var(--muted);padding-top:20px}@media(max-width:700px){.grid{grid-template-columns:1fr}.hero{padding-top:38px}.card{border-radius:15px}nav{position:static}}
+    .photo-strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;overscroll-behavior-inline:contain}.photo-strip figure{flex:0 0 min(75vw,360px);margin:0;scroll-snap-align:start}.photo-strip img,.wiring-photo img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px}.photo-strip figcaption,.wiring-photo figcaption{margin-top:8px;text-align:center;color:var(--muted);font-size:14px}.wiring-photo{max-width:640px;margin:22px auto 0}
+    @media print{nav{display:none}.hero{padding:24px;background:#fff}.card{box-shadow:none;break-inside:avoid}body{background:#fff}main{padding:0 16px}.module{break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <header class="hero"><div class="wrap"><div class="eyebrow">BRIDGE DOCTOR · QUICK START</div><h1>“桥梁医生”<br />传感监测系统和接线使用说明</h1><p>适用于 Arduino UNO + 4 个传感器 + 2 个反馈模块。按本页完成程序上传、启动服务与设备连接后，即可在网页中实时观察桥梁模型的距离、加速度、静态侧倾角、温湿度和倾倒状态。</p></div></header>
+  <nav><div class="wrap"><a href="#package">下载与解压</a><a href="#start">本地启动</a><a href="#connect">连接设备</a><a href="#modules">模块介绍</a><a href="#wiring">接线</a><a href="#trouble">排查</a></div></nav>
+  <main class="wrap">
+    <section id="package" class="card"><h2>01｜下载与解压</h2><div class="steps"><div class="step"><h3>取得压缩包</h3><p>获取文件 <code>bridge-doctor.zip</code>，保存到本机桌面或其他容易找到的位置。通过微信、U 盘或网盘转交给其他人时，发送的就是这个压缩包。</p></div><div class="step"><h3>完整解压</h3><p>右键压缩包，选择“全部解压”，得到 <code>bridge-doctor</code> 文件夹。请不要直接在压缩包预览窗口中运行项目。</p></div></div></section>
+
+    <section id="start" class="card"><h2>02｜在本地启动界面</h2><h3>让 AI 编程软件协助（适合新手）</h3><ol><li>下载安装可打开本地项目并运行终端命令的 AI 编程软件：<a href="https://www.workbuddy.cn/" target="_blank" rel="noopener noreferrer">WorkBuddy 官网</a>。</li><li>在软件中选择“打开文件夹”，打开<strong>解压后的 <code>bridge-doctor</code> 文件夹</strong>。</li><li>把下面这段话完整发送给 AI：</li></ol><div class="prompt"><code>请在这个项目文件夹中安装依赖并部署到本地。</code></div><p>启动完成后，在浏览器打开 <code>http://127.0.0.1:5173</code>（或终端显示的地址）。运行期间不要关闭终端窗口。</p><div class="notice">“部署到本地”表示程序只在当前电脑上运行，不会自动上传到互联网。</div></section>
+
+    <section id="connect" class="card"><h2>04｜网页连接设备</h2><ol><li>保持 Arduino 已连接，保持 <code>npm run dev</code> 的终端正在运行。</li><li>刷新网页，点击“刷新端口”。</li><li>确认设备处于断开状态，再打开端口下拉框进行选择。Windows 通常选择显示为 Arduino UNO 的 <code>COMx</code>；macOS 请选择类似 <code>/dev/cu.usbmodem...</code> 的端口，不要选择 <code>/dev/tty.debug-console</code>。</li><li>点击“连接设备”。成功后页面会持续更新传感器数据。</li></ol><div class="notice warn"><strong>切换端口：</strong>设备连接期间下拉框会变灰，这是正常的保护机制。需要更换端口时，必须先点击“断开设备”，然后再打开下拉框选择其他端口。</div><p>数据超过约 5 秒没有更新时，页面会提示数据陈旧。</p></section>
+
+    <section id="modules" class="card"><h2>05｜4 个传感器与 2 个反馈模块</h2><img class="overview" src="docs/assets/sensor-modules-overview.jpg" alt="传感器与反馈模块实物总览：振动模块、超声波、温湿度、加速度、倾斜开关和蜂鸣器" /><div class="grid">
+      <article class="module"><span class="num">01</span><span class="tag">传感器</span><h3>HC-SR04 超声波</h3><p><strong>外观：</strong>蓝色板上有两个银色圆形探头，像一双“眼睛”。</p><p><strong>作用：</strong>测量探头正前方目标的距离。</p><p class="mapping">界面对应：距离卡片，单位 cm。</p></article>
+      <article class="module"><span class="num">02</span><span class="tag">传感器</span><h3>ADXL345 加速度计</h3><p><strong>外观：</strong>小型蓝色多针模块。</p><p><strong>作用：</strong>测量 X/Y/Z 三轴加速度，并在相对静止时估算 Roll（横滚/侧倾）与 Pitch（俯仰）角。</p><p class="mapping">界面对应：三轴加速度卡片与曲线、静态侧倾角卡片与曲线。</p></article>
+      <article class="module"><span class="num">03</span><span class="tag">传感器</span><h3>KY-020 倾斜开关</h3><p><strong>外观：</strong>小黑板上带圆柱形倾斜开关。</p><p><strong>作用：</strong>检测是否发生倾倒；它是开关量，不提供连续角度。</p><p class="mapping">界面对应：倾倒状态/安全状态；倾倒时触发报警。</p></article>
+      <article class="module"><span class="num">04</span><span class="tag">传感器</span><h3>DHT11 温湿度</h3><p><strong>外观：</strong>蓝色方形、表面有通风格栅。</p><p><strong>作用：</strong>测量环境温度和相对湿度。</p><p class="mapping">界面对应：温度卡片（°C）与湿度卡片（%RH）。</p></article>
+      <article class="module"><span class="num">05</span><span class="tag">反馈模块</span><h3>高电平有源蜂鸣器</h3><p><strong>外观：</strong>蓝色长板末端带黑色圆形发声器。</p><p><strong>作用：</strong>KY-020 检测到倾倒后发声报警。</p><p class="mapping">界面对应：无独立数值；与“倾倒/报警”状态同步。</p></article>
+      <article class="module"><span class="num">06</span><span class="tag">反馈模块</span><h3>迷你振动马达模块</h3><p><strong>外观：</strong>小板上带银色硬币形振动电机，接口标有 IN、VCC、GND。</p><p><strong>作用：</strong>KY-020 检测到倾倒后振动，代码中使用 PWM 强度 200/255。</p><p class="mapping">界面对应：无独立数值；与“倾倒/报警”状态同步。</p></article>
+    </div><div class="notice warn" style="margin-top:18px"><strong>重要：</strong>振动马达工作时会让 ADXL345 读到额外振动，加速度曲线会波动，静态角度也可能暂时不准。判断桥梁静态侧倾角时，请在马达停止后观察。</div><h3>模块实物与参数图片</h3><div class="photo-strip" aria-label="模块实物与参数图片，可横向滑动">
+      <figure><img src="docs/assets/module-photo-1.jpg" alt="有源蜂鸣器模块的实物、尺寸和接线说明" loading="lazy" /><figcaption>有源蜂鸣器</figcaption></figure>
+      <figure><img src="docs/assets/module-photo-2.jpg" alt="HC-SR04 超声波模块的实物、尺寸和参数" loading="lazy" /><figcaption>HC-SR04 超声波</figcaption></figure>
+      <figure><img src="docs/assets/module-photo-3.jpg" alt="KY-020 倾斜开关模块的实物和尺寸" loading="lazy" /><figcaption>KY-020 倾斜开关</figcaption></figure>
+      <figure><img src="docs/assets/module-photo-4.jpg" alt="ADXL345 加速度传感器模块的实物和参数" loading="lazy" /><figcaption>ADXL345 加速度计</figcaption></figure>
+      <figure><img src="docs/assets/module-photo-5.jpg" alt="迷你振动马达模块实物" loading="lazy" /><figcaption>迷你振动马达</figcaption></figure>
+      <figure><img src="docs/assets/module-photo-6.jpg" alt="DHT11 温湿度传感器的实物、尺寸和引脚说明" loading="lazy" /><figcaption>DHT11 温湿度</figcaption></figure>
+    </div></section>
+
+    <section id="wiring" class="card"><h2>06｜Arduino UNO 接线对照</h2><div class="table-wrap"><table><thead><tr><th>模块</th><th>模块引脚</th><th>UNO</th><th>说明</th></tr></thead><tbody>
+      <tr><td>HC-SR04</td><td>VCC / GND / TRIG / ECHO</td><td>5V / GND / D11 / D12</td><td>TRIG 原 D8 → D11；ECHO 原 D9 → D12。探头正面对准被测目标。</td></tr>
+      <tr><td>ADXL345</td><td>VCC / GND / SDA / SCL</td><td>3.3V / GND / SDA / SCL</td><td>SDA 原 A4 → SDA 专用针脚；SCL 原 A5 → SCL 专用针脚。裸模块若无电平转换，应加双向 I²C 电平转换器。</td></tr>
+      <tr><td>KY-020</td><td>+ / GND / S</td><td>5V / GND / D4</td><td>程序使用内部上拉，并做了防抖处理。</td></tr>
+      <tr><td>DHT11 裸四针</td><td>1 VCC / 2 DATA / 4 GND</td><td>5V / D6 / GND</td><td>第 3 脚悬空；VCC 与 DATA 之间接 10kΩ 上拉电阻。</td></tr>
+      <tr><td>高电平有源蜂鸣器</td><td>VCC / GND / IN</td><td>5V / GND / D5</td><td>倾倒时 D5 输出高电平。</td></tr>
+      <tr><td>振动马达模块</td><td>VCC / GND / IN</td><td>5V / GND / D10</td><td>D10 为 PWM 输出；当前强度 200/255。</td></tr>
+    </tbody></table></div><p class="notice"><strong>所有模块必须共地：</strong>每个模块的 GND 都要与 UNO 的 GND 相连。不要把 ADXL345 裸芯片板直接接到 5V。</p><figure class="wiring-photo"><img src="docs/assets/module-photo-7.jpg" alt="传感器模块与 Arduino 开发板的实物接线参考照片" loading="lazy" /><figcaption>实物接线参考</figcaption></figure></section>
+
+    <section id="trouble" class="card"><h2>07｜常见问题</h2><h3>端口找不到或显示错误</h3><ul><li>确认 USB 线支持数据传输，不是仅充电线。</li><li>拔插 UNO 后点击“刷新端口”。</li><li>关闭 Arduino IDE 的串口监视器、串口绘图器，以及其他占用 COM 端口的软件。</li></ul><h3>连接成功但没有数据</h3><ul><li>确认已经上传本项目中的 <code>bridge_doctor.ino</code>，并使用 115200 波特率。</li><li>先断开网页设备，再重新连接；必要时重启 <code>start.cmd</code>。</li></ul><h3>温湿度显示 “—” 或 error</h3><ul><li>DHT11 启动后至少等待 2 秒。</li><li>检查 1、2、4 脚顺序，确认 10kΩ 电阻跨接在 VCC 与 DATA 之间。</li><li>接线过长时缩短导线，并确认接触可靠。</li></ul><h3>振动马达不转</h3><ul><li>再次确认模块的 IN、VCC、GND 没有接反，且与 UNO 共地。</li><li>如果振动偏弱，可把代码中的 <code>VIBRATION_POWER</code> 从 200 调高到 255 后重新上传。</li></ul><h3>角度读数跳动</h3><p>Roll/Pitch 是利用重力方向估算的<strong>静态角度</strong>。移动模型、敲击桥面或振动马达工作时，读数波动属于正常现象。</p></section>
+
+    <p class="footer">“桥梁医生”问诊记 · Arduino UNO 实时传感监测</p>
+  </main>
+</body>
+</html>
