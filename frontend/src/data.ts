@@ -12,7 +12,7 @@ export function appendHistory<T extends { receivedAt: number }>(
 ): T[] {
   return [...pruneHistory(history, sample.receivedAt), sample];
 }
-export function chartPoints(history: ReceivedTelemetry[], highRate = false) {
+export function chartPoints(history: ReceivedTelemetry[], highRate = false, fullBatch = false) {
   const data: {
     time: number;
     x: number | null;
@@ -54,7 +54,7 @@ export function chartPoints(history: ReceivedTelemetry[], highRate = false) {
           keep.add(i);
         }
         lastSequence = sample.sequence;
-        if (keep.has(i)) data.push({time, x:sample.x, y:sample.y, z:sample.z, roll:null, pitch:null});
+        if (fullBatch || keep.has(i)) data.push({time, x:sample.x, y:sample.y, z:sample.z, roll:null, pitch:null});
       }
       continue;
     }

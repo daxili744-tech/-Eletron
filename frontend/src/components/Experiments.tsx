@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { memo, useEffect, useState } from "react";
+import {WaveView,useView,colors} from "./WaveView";
+import {visiblePoints} from "../wave";
 import { importExperiment, type Experiment } from "../../../shared/experiment";
 
 type Row = { id:number; name:string; state:string; start:string; duration:number };
@@ -73,30 +74,18 @@ export function Experiments({ready,open}: {ready:boolean;open:(record:Saved|null
 }
 
 const labels={acceleration:["X 轴","Y 轴","Z 轴"],temperature_humidity:["温度","湿度"],tilt:["倾斜报警"],displacement:["相对位移"]};
-export function SavedCharts({data}:{data:Experiment}) {
+export const SavedCharts=memo(function SavedCharts({data}:{data:Experiment}) {
+  const {range}=useView()!;
   return <section className="charts-grid">{data.meta.channels.flatMap(c=>{
     const s=data.series.get(c.channel_id)!;
     return s.values.map((values,j)=>{
-      const points=[];
-      const step=Math.max(1,Math.ceil(values.length/2000));
-      for(let i=0;i<values.length;i+=step) {
-        let lo=i,hi=i;
-        for(let k=i+1;k<Math.min(i+step,values.length);k++){
-          if(values[k]<values[lo])lo=k;
-          if(values[k]>values[hi])hi=k;
-        }
-        for(const k of lo===hi?[lo]:[Math.min(lo,hi),Math.max(lo,hi)])
-          points.push({t:s.timestamps[k]/1000,v:values[k]});
-      }
+      const step=c.sensor_type==="tilt";
+      const points=visiblePoints(s.timestamps,values,range,step);
       const title=labels[c.sensor_type][j]+" ("+c.units[j]+")";
       return <article className="chart-card" key={c.channel_id+j}>
         <h3>{c.channel_id} · {title}</h3><small>{values.length} 个原始样本 · 时间（秒）</small>
-        {points.length ? <ResponsiveContainer width="100%" height={220}><LineChart data={points}>
-          <XAxis type="number" dataKey="t" domain={[0,Math.max(0.001,(Date.parse(data.meta.end_time)-Date.parse(data.meta.start_time))/1000)]}/>
-          <YAxis domain={["auto","auto"]}/><Tooltip/>
-          <Line type={c.sensor_type==="tilt"?"stepAfter":"linear"} dataKey="v" name={title} stroke="#ba246c" dot={points.length<30} isAnimationActive={false}/>
-        </LineChart></ResponsiveContainer>:<p>此通道没有样本</p>}
+        <WaveView label={title} range={range} traces={[{name:title,data:points,step,color:colors[j]}]}/>
       </article>
     })
   })}</section>
-}
+});

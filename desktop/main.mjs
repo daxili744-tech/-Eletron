@@ -10,6 +10,7 @@ const smoke = process.argv.includes("--smoke-test");
 app.commandLine.appendSwitch("disable-background-networking");
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
+  const waveTest=smoke && process.argv.includes("--wave-test");
   let win, manager, records, closing = false;
   app.on("second-instance", () => {
     if (win?.isMinimized()) win.restore();
@@ -33,7 +34,7 @@ else {
     manager = new SerialManager();
     win = new BrowserWindow({
       width:1440, height:900, show:false, backgroundColor:"#fff8e7",
-      webPreferences:{preload:join(root,"desktop/preload.cjs"), sandbox:true,
+      webPreferences:{backgroundThrottling:!waveTest,preload:join(root,"desktop/preload.cjs"), sandbox:true,
         contextIsolation:true, nodeIntegration:false}
     });
     win.removeMenu();
@@ -104,8 +105,18 @@ else {
       if (!web.isDestroyed()) web.send("monitor",message);
     });
     win.on("closed", () => { unsubscribe(); win = null; });
+    if (waveTest) {
+      const {seed}=await import("./wave-test.mjs");
+      seed(records);
+    }
     await win.loadFile(join(root,"frontend/dist/desktop/index.html"));
     if (!smoke) return win.show();
+    if (waveTest) {
+      win.showInactive();
+      const {check}=await import("./wave-test.mjs");
+      console.log(await web.executeJavaScript("("+check.toString()+")()"));
+      return app.quit();
+    }
     // Test-only, in-memory database. Never inject samples into normal sessions.
     records.start(0);
     records.record({receivedAt:100,tilted:false,distanceCm:30,acceleration:{x:0,y:0,z:9.8}});

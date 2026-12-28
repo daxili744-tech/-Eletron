@@ -1,3 +1,4 @@
+import {TimeWindow} from "./components/WaveView";
 import { Experiments, SavedCharts, type Saved } from "./components/Experiments";
 import { receivedRate } from "./data";
 import { useState } from "react";
@@ -87,6 +88,10 @@ export default function App() {
             </div>
             <button className="primary-button" onClick={() => setReview(null)}>返回采集</button>
           </section>
+          {(saved || review.history.length>0) && <TimeWindow
+            key={saved?.data.meta.start_time + ":" + saved?.name + ":" + review.now}
+            duration={saved ? Math.max(1,Date.parse(saved.data.meta.end_time)-Date.parse(saved.data.meta.start_time)) :
+              Math.max(1,review.now-review.history[0].receivedAt+100)}>
           {saved && <SavedCharts data={saved.data}/>}
           {review.history.length > 0 && <section className="charts-grid">
             {(["acceleration","angle"] as const).map(kind => (
@@ -96,6 +101,7 @@ export default function App() {
               </article>
             ))}
           </section>}
+          </TimeWindow>}
         </main>
       ) : <main>
         <section className="page-heading">
