@@ -23,6 +23,7 @@ export default function App() {
   const t = useTelemetry();
   const rate = receivedRate(t.history, t.now);
   const [selected, setSelected] = useState("");
+  const [review, setReview] = useState<{history: typeof t.history; now: number} | null>(null);
   const active = t.status.connected;
   const port = displayPort(
     resolveSelectedPort(selected, t.ports),
@@ -63,11 +64,33 @@ export default function App() {
             BRIDGE DOCTOR<small>桥梁模型 · 传感监测档案</small>
           </span>
         </div>
-        <div className="edition">
-          FIELD NOTES / 01<span>LOCAL MONITORING SYSTEM</span>
+        <div className="mode-switch" role="group" aria-label="工作模式">
+          <button aria-pressed={!review} onClick={() => setReview(null)}>采集模式</button>
+          <button aria-pressed={!!review} onClick={() => setReview(review ?? {history:t.history, now:Date.now()})}>问诊模式</button>
         </div>
       </header>
-      <main>
+      {review ? (
+        <main className="review">
+          <section className="page-heading">
+            <div>
+              <div className="eyebrow">问诊模式 / 波形回看</div>
+              <h1>查看本次采集</h1>
+              <p>{review.history.length
+                ? "已固定切换时最近 60 秒内的波形。返回采集模式可查看实时数据。"
+                : "暂无可回看的数据。请先连接设备，收到读数后再开始问诊。"}</p>
+            </div>
+            <button className="primary-button" onClick={() => setReview(null)}>返回采集</button>
+          </section>
+          {review.history.length > 0 && <section className="charts-grid">
+            {(["acceleration","angle"] as const).map(kind => (
+              <article className="chart-card" key={kind}>
+                <h3>{kind === "acceleration" ? "三轴加速度" : "静态倾角"}</h3>
+                <TrendChart kind={kind} history={review.history} now={review.now}/>
+              </article>
+            ))}
+          </section>}
+        </main>
+      ) : <main>
         <section className="page-heading">
           <div>
             <div className="eyebrow">
@@ -82,7 +105,7 @@ export default function App() {
           <div className="record-number">
             <span>监测档案</span>
             <strong>No. 001</strong>
-            <small>ARDUINO LEONARDO</small>
+            <small>ARDUINO UNO</small>
           </div>
         </section>
         <section className="connection-panel" aria-label="设备连接">
@@ -341,11 +364,11 @@ export default function App() {
           <div className="note last-note">
             <strong>03 / 声音来自硬件</strong>
             <p>
-              蜂鸣器由 KY-020 在本地独立触发；网页断开后，硬件报警仍然工作。
+              蜂鸣器由 KY-020 在本地独立触发；设备断开后，硬件报警仍然工作。
             </p>
           </div>
         </section>
-      </main>
+      </main>}
       <footer>
         <span>
           <span className="square" />

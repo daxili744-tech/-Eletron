@@ -2,7 +2,15 @@
 
 Arduino UNO 桥梁模型教学监测：实际 USB 串口 → 本地 Node.js 服务 → React 实时仪表盘。页面借鉴参考海报的亮粉色、奶油白、方形标签与工程档案排版，不含机构标志。所有读数来自设备；没有自动演示数据、云端上传或结构安全评分。
 
-## 快速开始
+## Windows 桌面预览版 0.3
+
+完整解压便携包后，双击文件夹内的“桥梁医生.exe”。请保留同目录下的资源和动态库。应用直接连接本机串口，不需要启动网页服务。打开设备前请先关闭占用该串口的其他程序。
+
+顶部切换到问诊模式会固定最近 60 秒内的波形，采集继续运行。返回采集页后再次切换即可更新回看片段。当前版本未持久化实验，退出后本次数据清空。
+
+开发者在 Windows x64 安装依赖后，可用 `npm run desktop` 构建并启动，或用 `npm run desktop:pack` 输出至 dist/BridgeDoctor-时间戳。首次构建需要下载 Electron。关闭其他实例后，以 `--smoke-test` 启动打包程序可检查串口枚举、上下文隔离和双向模式切换，不打开任何串口。
+
+## 网页版快速开始
 
 1. 安装 Node.js **22.12 或更新版本**（建议 Node 24）。在本项目文件夹打开终端，运行 `npm install`。
 2. 在 Arduino IDE 打开 `arduino/bridge_doctor/bridge_doctor.ino`，选择 **Arduino UNO** 及实际 COM 口。库管理器安装 **Adafruit ADXL345**、**Adafruit Unified Sensor**、**DHT sensor library（Adafruit）** 及提示的依赖，然后上传。

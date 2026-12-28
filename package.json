@@ -1,6 +1,7 @@
 {
   "name": "bridge-doctor",
   "private": true,
+  "main": "desktop/main.mjs",
   "type": "module",
   "workspaces": [
     "frontend",
@@ -10,6 +11,9 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "desktop:build": "npm run build -w backend && npm run build:desktop -w frontend",
+    "desktop": "npm run desktop:build && electron .",
+    "desktop:pack": "npm run desktop:build && node desktop/pack.mjs",
     "dev": "concurrently -k -n API,WEB \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "build": "npm run build -w backend && npm run build -w frontend",
     "typecheck": "tsc -p backend/tsconfig.json --noEmit && tsc -p frontend/tsconfig.json",
@@ -17,8 +21,9 @@
     "test:sites": "npm run test:sites -w frontend"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
+    "@types/node": "^24.0.0",
     "concurrently": "^9.2.1",
-    "@types/node": "^24.0.0"
+    "electron": "45.8.2",
+    "typescript": "^5.9.3"
   }
 }

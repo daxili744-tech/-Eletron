@@ -779,3 +779,11 @@ footer > small {
     scroll-behavior: auto !important;
   }
 }
+.mode-switch { display:flex; gap:4px; padding:4px; border:1px solid currentColor; border-radius:28px; }
+.mode-switch button { border:none; border-radius:22px; }
+.mode-switch button[aria-pressed=true] { background:var(--pink); color:#352c35; }
+.review .page-heading { flex-wrap:wrap; gap:20px; }
+@media(max-width:650px) {
+  .masthead:has(.mode-switch) { flex-wrap:wrap; height:auto; gap:12px; padding:16px 0; }
+  .mode-switch button { height:34px; padding:0 10px; }
+}

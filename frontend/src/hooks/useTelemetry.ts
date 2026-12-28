@@ -6,6 +6,18 @@ import type {
   ServerMessage,
 } from "../../../shared/protocol";
 import { appendHistory, pruneHistory } from "../data";
+declare global {
+  interface Window {
+    bridgeDoctor?: {
+      list(): Promise<PortInfo[]>;
+      status(): Promise<DeviceStatus>;
+      connect(path: string): Promise<DeviceStatus>;
+      disconnect(): Promise<DeviceStatus>;
+      subscribe(listener: (message: ServerMessage) => void): () => void;
+    };
+  }
+}
+const desktop = window.bridgeDoctor;
 const initial: DeviceStatus = {
   connected: false,
   connecting: false,
@@ -26,6 +38,11 @@ export function useTelemetry() {
   const actionLock = useRef(false);
   const refresh = useCallback(async () => {
     try {
+      if (desktop) {
+        setPorts(await desktop.list());
+        setError(null);
+        return;
+      }
       const response = await fetch("/api/ports");
       if (!response.ok)
         throw new Error("无法读取串口列表，请确认本地后端已启动。");
@@ -41,6 +58,15 @@ export function useTelemetry() {
       socket: WebSocket | null = null,
       retry: ReturnType<typeof setTimeout> | undefined,
       attempt = 0;
+    const receive = (message: ServerMessage) => {
+      if (!alive) return;
+      if (message.type === "status") setStatus(message.status);
+      else if (message.type === "telemetry") {
+        setSample(message.data);
+        setHistory(previous => previous.at(-1)?.receivedAt === message.data.receivedAt
+          ? previous : appendHistory(previous, message.data));
+      }
+    };
     const connect = () => {
       if (!alive) return;
       socket = new WebSocket(
@@ -54,16 +80,7 @@ export function useTelemetry() {
       socket.onmessage = (event) => {
         if (!alive) return;
         try {
-          const message = JSON.parse(event.data) as ServerMessage;
-          if (message.type === "status") setStatus(message.status);
-          if (message.type === "telemetry") {
-            setSample(message.data);
-            setHistory((previous) =>
-              previous.some((p) => p.receivedAt === message.data.receivedAt)
-                ? previous
-                : appendHistory(previous, message.data),
-            );
-          }
+          receive(JSON.parse(event.data));
         } catch {
           setError("接收到无效服务消息，请重启本地服务。");
         }
@@ -77,7 +94,11 @@ export function useTelemetry() {
         retry = setTimeout(connect, Math.min(1000 * 2 ** attempt++, 10000));
       };
     };
-    connect();
+    const unsubscribe = desktop?.subscribe(receive);
+    if (desktop) {
+      setOnline(true);
+      void desktop.status().then(status => receive({type:"status", status})).catch(() => setOnline(false));
+    } else connect();
     void refresh();
     const tick = setInterval(() => {
       const time = Date.now();
@@ -86,6 +107,7 @@ export function useTelemetry() {
     }, 1000);
     return () => {
       alive = false;
+      unsubscribe?.();
       clearInterval(tick);
       clearTimeout(retry);
       if (socket) {
@@ -103,6 +125,9 @@ export function useTelemetry() {
     actionLock.current = true;
     setBusy(true);
     try {
+      if (desktop) {
+        setStatus(await (kind === "connect" ? desktop.connect(path!) : desktop.disconnect()));
+      } else {
       const response = await fetch(`/api/${kind}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -111,6 +136,7 @@ export function useTelemetry() {
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || "操作失败");
       setStatus(body);
+      }
       if (kind === "connect") {
         setSample(null);
         setHistory([]);
