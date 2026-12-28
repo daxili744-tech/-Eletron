@@ -787,3 +787,12 @@ footer > small {
   .masthead:has(.mode-switch) { flex-wrap:wrap; height:auto; gap:12px; padding:16px 0; }
   .mode-switch button { height:34px; padding:0 10px; }
 }
+.experiments { padding:14px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+.record-tools,.record-tools fieldset { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.record-tools fieldset { border:0; padding:0; margin:0 }
+.record-tools small { color:var(--muted) }
+.record-tools input { font:inherit; padding:9px }
+.record-list { max-height:320px; overflow:auto }
+.record-list .record-tools { padding:12px 0; border-top:1px solid var(--line); margin-top:10px }
+.review h1 { overflow-wrap:anywhere; font-size:clamp(24px,3vw,44px) }
+.review .charts-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }

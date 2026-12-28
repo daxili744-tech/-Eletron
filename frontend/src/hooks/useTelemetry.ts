@@ -9,6 +9,7 @@ import { appendHistory, pruneHistory } from "../data";
 declare global {
   interface Window {
     bridgeDoctor?: {
+      records(action: string,id?: number,name?: string): Promise<any>;
       list(): Promise<PortInfo[]>;
       status(): Promise<DeviceStatus>;
       connect(path: string): Promise<DeviceStatus>;

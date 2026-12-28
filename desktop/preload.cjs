@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("bridgeDoctor", {
+  records: (action,id,name) => ipcRenderer.invoke("records",action,id,name),
   list: () => ipcRenderer.invoke("ports"),
   status: () => ipcRenderer.invoke("status"),
   connect: path => ipcRenderer.invoke("connect", path),

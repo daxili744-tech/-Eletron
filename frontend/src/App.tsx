@@ -1,3 +1,4 @@
+import { Experiments, SavedCharts, type Saved } from "./components/Experiments";
 import { receivedRate } from "./data";
 import { useState } from "react";
 import {
@@ -24,6 +25,7 @@ export default function App() {
   const rate = receivedRate(t.history, t.now);
   const [selected, setSelected] = useState("");
   const [review, setReview] = useState<{history: typeof t.history; now: number} | null>(null);
+  const [saved,setSaved]=useState<Saved|null>(null);
   const active = t.status.connected;
   const port = displayPort(
     resolveSelectedPort(selected, t.ports),
@@ -66,21 +68,26 @@ export default function App() {
         </div>
         <div className="mode-switch" role="group" aria-label="工作模式">
           <button aria-pressed={!review} onClick={() => setReview(null)}>采集模式</button>
-          <button aria-pressed={!!review} onClick={() => setReview(review ?? {history:t.history, now:Date.now()})}>问诊模式</button>
+          <button aria-pressed={!!review} onClick={() => {if(!review)setSaved(null);setReview(review ?? {history:t.history, now:Date.now()})}}>问诊模式</button>
         </div>
       </header>
+      {window.bridgeDoctor && <Experiments ready={!t.stale} open={record=>{
+        setSaved(record);
+        setReview(record?{history:[],now:Date.now()}:null);
+      }}/>}
       {review ? (
         <main className="review">
           <section className="page-heading">
             <div>
               <div className="eyebrow">问诊模式 / 波形回看</div>
-              <h1>查看本次采集</h1>
-              <p>{review.history.length
+              <h1>{saved?.name ?? "查看本次采集"}</h1>
+              <p>{saved ? "完整实验 · 原始数据回看" : review.history.length
                 ? "已固定切换时最近 60 秒内的波形。返回采集模式可查看实时数据。"
                 : "暂无可回看的数据。请先连接设备，收到读数后再开始问诊。"}</p>
             </div>
             <button className="primary-button" onClick={() => setReview(null)}>返回采集</button>
           </section>
+          {saved && <SavedCharts data={saved.data}/>}
           {review.history.length > 0 && <section className="charts-grid">
             {(["acceleration","angle"] as const).map(kind => (
               <article className="chart-card" key={kind}>
@@ -374,7 +381,7 @@ export default function App() {
           <span className="square" />
           BRIDGE DOCTOR <b>观察 · 记录 · 理解</b>
         </span>
-        <small>本地实验档案 / SESSION ONLY</small>
+        <small>{window.bridgeDoctor ? "实验记录保存在本机" : "本次会话"}</small>
       </footer>
     </div>
   );
