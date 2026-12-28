@@ -9,7 +9,15 @@ export interface Telemetry {
   rollDeg: number | null;
   pitchDeg: number | null;
 }
+export interface AccelerationSample {
+  sequence: number;
+  x: number;
+  y: number;
+  z: number;
+}
 export interface ReceivedTelemetry extends Telemetry {
+  // A1: nominal 200 Hz, units m/s². JSON-only devices omit this field.
+  accelerationBatch?: AccelerationSample[];
   receivedAt: number;
 }
 export interface DeviceStatus {

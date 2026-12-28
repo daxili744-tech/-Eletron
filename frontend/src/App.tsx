@@ -1,3 +1,4 @@
+import { receivedRate } from "./data";
 import { useState } from "react";
 import {
   Pulse as Activity,
@@ -20,6 +21,7 @@ import { displayPort, formatValue, resolveSelectedPort } from "./data";
 import TrendChart from "./components/TrendChart";
 export default function App() {
   const t = useTelemetry();
+  const rate = receivedRate(t.history, t.now);
   const [selected, setSelected] = useState("");
   const active = t.status.connected;
   const port = displayPort(
@@ -272,7 +274,7 @@ export default function App() {
             <div className="chart-heading">
               <div>
                 <h3>三轴加速度</h3>
-                <p>ADXL345 / 含重力加速度</p>
+                <p>ADXL345 / 含重力加速度{rate !== null && ` · 实收 ${rate} Hz`}</p>
               </div>
               <Waveform size={25} />
             </div>

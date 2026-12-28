@@ -221,3 +221,27 @@ test("HTTP and real WebSocket deliver validated serial frames and reject unsafe 
     await service.close();
   }
 });
+test("A1 preserves 200 samples across split serial chunks and ten snapshots", async () => {
+  const { manager, ports } = boundary();
+  try {
+    await manager.connect("COM7");
+    const samples = [];
+    for (let i = 0; i < 200; i++) {
+      ports[0].emit("data", "A1," + i + ",-25,");
+      ports[0].emit("data", "0,250\r\n");
+      if (i % 20 === 19) {
+        ports[0].emit("data", "A1,0,0,0,99999\n" + JSON.stringify(frame) + "\n");
+        samples.push(...manager.latest!.accelerationBatch!);
+      }
+    }
+    assert.deepEqual(samples.map(s => s.sequence), Array.from({length:200},(_,i)=>i));
+    assert.ok(Math.abs(samples[0].z - 9.80665) < 1e-6);
+    ports[0].emit("data", "A1,201,1,2,3\n");
+    await manager.disconnect();
+    await manager.connect("COM7");
+    ports[1].emit("data", JSON.stringify(frame)+"\n");
+    assert.equal(manager.latest?.accelerationBatch, undefined);
+  } finally {
+    await manager.shutdown();
+  }
+});

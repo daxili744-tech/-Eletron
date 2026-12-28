@@ -47,3 +47,12 @@ export function parseTelemetryLine(line: string): Telemetry | null {
     return null;
   }
 }
+
+// A1 transmits signed ADXL345 counts, with the same scale as the Arduino library.
+export function parseAcceleration(line: string) {
+  if (!/^A1,\d{1,10},-?\d{1,5},-?\d{1,5},-?\d{1,5}$/.test(line)) return null;
+  const [, sequence, x, y, z] = line.split(",").map(Number);
+  if (sequence > 0xffffffff || [x,y,z].some(v => v < -32768 || v > 32767)) return null;
+  const scale = 0.004 * 9.80665;
+  return { sequence, x: x * scale, y: y * scale, z: z * scale };
+}

@@ -1,12 +1,13 @@
 import { EventEmitter } from "node:events";
 import { SerialPort } from "serialport";
 import type {
+  AccelerationSample,
   DeviceStatus,
   PortInfo,
   ReceivedTelemetry,
   ServerMessage,
 } from "../../shared/protocol.ts";
-import { MAX_LINE, parseTelemetryLine } from "./protocol.ts";
+import { MAX_LINE, parseAcceleration, parseTelemetryLine } from "./protocol.ts";
 export interface Port extends EventEmitter {
   isOpen: boolean;
   open(callback: (error?: Error | null) => void): void;
@@ -35,6 +36,7 @@ export class SerialManager {
   private wanted: string | null = null;
   private retry: ReturnType<typeof setTimeout> | null = null;
   private timer: ReturnType<typeof setInterval>;
+  private batch: AccelerationSample[] = [];
   private buffer = "";
   private discard = false;
   private generation = 0;
@@ -80,9 +82,20 @@ export class SerialManager {
     for (const char of chunk.toString()) {
       if (char === "\n") {
         if (!this.discard) {
-          const data = parseTelemetryLine(this.buffer.trim());
+          const line = this.buffer.trim();
+          const sample = parseAcceleration(line);
+          if (sample) {
+            // Bound pending data if JSON snapshots stop arriving.
+            if (this.batch.length >= 200) this.batch.shift();
+            this.batch.push(sample);
+          }
+          const data = sample ? null : parseTelemetryLine(line);
           if (data) {
             this.latest = { ...data, receivedAt: this.now() };
+            if (this.batch.length) {
+              this.latest.accelerationBatch = this.batch;
+              this.batch = [];
+            }
             this.freshSinceOpen = true;
             this.statusChanged({
               lastReceivedAt: this.latest.receivedAt,
@@ -147,6 +160,7 @@ export class SerialManager {
       if (token !== this.generation || !this.wanted) return;
       port = this.adapter.create(path);
       this.port = port;
+      this.batch = [];
       this.buffer = "";
       this.discard = false;
       port.on("data", (chunk) => {
@@ -199,6 +213,7 @@ export class SerialManager {
     this.retry = null;
     const port = this.port;
     this.port = null;
+    this.batch = [];
     this.buffer = "";
     this.discard = false;
     if (port?.isOpen)

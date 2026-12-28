@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   formatValue,
+  receivedRate,
   appendHistory,
   pruneHistory,
   chartPoints,
@@ -59,4 +60,18 @@ test("chart preserves missing axis readings and inserts a gap for serial outages
   });
   assert.equal(points[0].y, null);
   assert.equal(points[2].x, 1);
+});
+test("preview keeps short spikes and breaks the curve across sequence gaps", () => {
+  const accelerationBatch = [1,2,3,5,6].map(sequence =>
+    ({sequence, x: sequence === 2 ? 17 : 0, y:0, z:9}));
+  const points = chartPoints([{type:"telemetry", uptimeMs:100, receivedAt:1000,
+    tilted:false, temperatureC:null, humidityPercent:null, distanceCm:null,
+    rollDeg:0, pitchDeg:0, acceleration:{x:0,y:0,z:9}, accelerationBatch}], true);
+  assert.ok(points.some(p => p.x === 17));
+  assert.ok(points.some(p => p.x === null));
+});
+test("received rate counts samples, not UI refreshes, and expires", () => {
+  const history = Array.from({length:51}, (_,i) => ({receivedAt:i*100, accelerationBatch:Array(20)}));
+  assert.equal(receivedRate(history,5000),200);
+  assert.equal(receivedRate(history,8000),null);
 });

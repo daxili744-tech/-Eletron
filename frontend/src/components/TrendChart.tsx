@@ -30,7 +30,7 @@ export default function TrendChart({
         { key: "pitch", name: "俯仰", color: "#257D79" },
       ];
   // Null markers stop lines bridging missed telemetry intervals.
-  const data = chartPoints(history);
+  const data = chartPoints(history, acceleration);
   return (
     <>
       <div className="chart-legend">
@@ -102,7 +102,7 @@ export default function TrendChart({
         </ResponsiveContainer>
         {history.length === 0 && (
           <div className="empty-chart">
-            等待设备数据<span>连接 Leonardo 后，曲线将在这里开始记录</span>
+            等待设备数据<span>连接设备 后，曲线将在这里开始记录</span>
           </div>
         )}
       </div>
