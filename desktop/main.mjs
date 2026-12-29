@@ -74,6 +74,7 @@ else {
         return records.load(...files);
       }
       if (!Number.isSafeInteger(id)) throw Error("请选择实验");
+      if (action==="quality") return records.quality(id,name);
       if (action==="open") return records.files(id);
       if (action==="delete") return records.remove(id);
       if (action==="rename" && typeof name==="string" && name.trim() && name.length<=80) {

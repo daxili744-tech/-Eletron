@@ -65,3 +65,24 @@ test("ten-second calibration excludes later motion and survives export",()=>{
     assert.equal(JSON.parse(store.files(early).metaJson).baseline_ms,undefined);
   } finally {store.close()}
 });
+
+test("quality edits persist, export original values and undo in order",t=>{
+  const folder=mkdtempSync(join(tmpdir(),"bridge-quality-"));
+  const file=join(folder,"test.sqlite");
+  let db=new Records(file);
+  t.after(()=>{db.close();rmSync(folder,{recursive:true,force:true})});
+  const id=db.start(0);
+  db.record({receivedAt:100,tilted:false,acceleration:{x:0,y:0,z:9.80665}});
+  db.stop();
+  const edit=flag=>db.quality(id,{channel:"CH1",indices:new Uint32Array([0]),flag});
+  assert.equal(edit(1)[0],1);
+  assert.equal(edit(2)[0],2);
+  db.close(); db=new Records(file);
+  const files=db.files(id);
+  const s=importExperiment(files.metaJson,files.dataCsv).series.get("CH1");
+  assert.equal(s.quality[0],2);
+  assert.equal(s.values[2][0],1);
+  assert.equal(edit("undo")[0],1);
+  assert.equal(edit("undo")[0],0);
+  assert.throws(()=>edit("undo"));
+});

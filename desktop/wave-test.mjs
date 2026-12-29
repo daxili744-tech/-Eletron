@@ -57,5 +57,27 @@ export async function check() {
     input.dispatchEvent(new Event("input",{bubbles:true}));
   });
   if (el.dataset.window!=="120000,3600000") throw Error("双滑块未联动");
-  return JSON.stringify({zoom,pan,box,reset,slider});
+  await measure(()=>{
+    const input=document.querySelector(".rail input");
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"3599000");
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+  button("异常清洗").click();
+  await wait(()=>document.querySelector(".cleaning"));
+  const method=document.querySelector(".cleaning select");
+  method.value="2";
+  method.dispatchEvent(new Event("change",{bubbles:true}));
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+  const stats=()=>document.querySelector(".stats-layout").textContent;
+  const original=stats();
+  button("识别疑似点").click();
+  await wait(()=>!button("选择疑似点").disabled && !button("识别疑似点").disabled);
+  button("选择疑似点").click();
+  await wait(()=>!button("确认排除").disabled);
+  button("确认排除").click();
+  const status=()=>document.querySelector(".cleaning [role=status]").textContent;
+  await wait(()=>status().includes("已保存") && stats()!==original);
+  button("撤销本通道").click();
+  await wait(()=>status().includes("已撤销") && stats()===original);
+  return JSON.stringify({cleaning:true,zoom,pan,box,reset,slider});
 }

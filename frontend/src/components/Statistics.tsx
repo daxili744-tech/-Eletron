@@ -1,3 +1,4 @@
+import {Cleaning} from "./Cleaning";
 import {useMemo,useState} from "react";
 import type {Experiment} from "../../../shared/experiment";
 import {describe,baseline} from "../../../shared/statistics";
@@ -18,7 +19,7 @@ export function channels(data:Experiment) {
   });
 }
 export type Axis=ReturnType<typeof channels>[number];
-export function Statistics({axes,limits,adjust}:{axes:Axis[];limits:Record<string,number>;adjust:(key:string,v?:number)=>void}) {
+export function Statistics({axes,limits,adjust,id,changed}:{id:number;changed:(channel:string,quality:Uint8Array)=>void;axes:Axis[];limits:Record<string,number>;adjust:(key:string,v?:number)=>void}) {
   const {range:[a,b]}=useView()!;
   const [index,select]=useState(0);
   const item=axes[index];
@@ -31,9 +32,11 @@ export function Statistics({axes,limits,adjust}:{axes:Axis[];limits:Record<strin
     ["极差",stats.span],["标准差",stats.sd],["有效值",stats.rms],
     ["峰峰值",stats.span],["偏度",stats.skew],["峭度",stats.kurt]
   ] as const:[];
-  return <section className="stats-panel" aria-label="时段统计">
+  const [show,toggle]=useState(false);
+  return <><section className="stats-panel" aria-label="时段统计">
     <div className="record-tools">
       <h2>时段统计</h2>
+      <button aria-expanded={show} onClick={()=>toggle(!show)}>异常清洗</button>
       <select aria-label="统计通道" value={index} onChange={e=>{select(+e.target.value);setDraft(null)}}>
         {axes.map((x,i)=><option key={x.key} value={i}>{x.name} ({x.unit})</option>)}
       </select>
@@ -71,5 +74,5 @@ export function Statistics({axes,limits,adjust}:{axes:Axis[];limits:Record<strin
       </details>
       <small>{item.step?"倾斜按事件样本统计，均值不代表报警时长占比。":"橙色标记超过上限的读数。自动上限为基线均值加 3 倍总体标准差。"} 峭度采用普通峭度，恒定序列的偏度和峭度无定义。</small>
     </>:<p>此时段没有有效样本，请调整时间范围或切换通道。</p>}
-  </section>;
+  </section>{show&&<Cleaning key={key+":"+a+":"+b} id={id} axis={item} limit={limit} changed={flags=>changed(key.split(":")[0],flags)}/>}</>;
 }

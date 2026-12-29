@@ -21,6 +21,10 @@ export class Records {
         id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, meta TEXT, state TEXT);
       CREATE TABLE IF NOT EXISTS chunks(
         id INTEGER PRIMARY KEY, experiment INTEGER REFERENCES experiments(id) ON DELETE CASCADE, csv TEXT);
+      CREATE TABLE IF NOT EXISTS revisions(
+        id INTEGER PRIMARY KEY, experiment INTEGER REFERENCES experiments(id) ON DELETE CASCADE,
+        channel TEXT NOT NULL, flags BLOB NOT NULL);
+      CREATE INDEX IF NOT EXISTS by_channel ON revisions(experiment,channel,id);
       CREATE INDEX IF NOT EXISTS by_record ON chunks(experiment,id);
       UPDATE experiments SET state='中断' WHERE state='记录中';
     `);
@@ -133,7 +137,41 @@ export class Records {
     const row=this.db.prepare("SELECT meta FROM experiments WHERE id=?").get(id);
     if (!row || (!allowActive && id===this.active?.id)) throw Error("请选择已结束的实验");
     const parts=this.db.prepare("SELECT csv FROM chunks WHERE experiment=? ORDER BY id").all(id);
-    return {metaJson:row.meta,dataCsv:header+parts.map(p=>p.csv).join("")};
+    const files={metaJson:row.meta,dataCsv:header+parts.map(p=>p.csv).join("")};
+    const revisions=this.db.prepare("SELECT channel,flags FROM revisions WHERE id IN (SELECT MAX(id) FROM revisions WHERE experiment=? GROUP BY channel)").all(id);
+    if(!revisions.length) return files;
+    const data=importExperiment(files.metaJson,files.dataCsv);
+    for(const r of revisions) data.series.get(r.channel).quality.set(r.flags);
+    return exportExperiment(data);
+  }
+  quality(id,{channel,indices,flag}) {
+    if(!Number.isSafeInteger(id) || this.active || typeof channel!=="string") throw Error("请选择已结束的实验");
+    const latest=()=>this.db.prepare("SELECT id,flags FROM revisions WHERE experiment=? AND channel=? ORDER BY id DESC LIMIT 1").get(id,channel);
+    const current=latest();
+    const original=()=>{
+      const files=this.files(id);
+      const s=importExperiment(files.metaJson,files.dataCsv).series.get(channel);
+      if(!s) throw Error("通道不存在");
+      return s.quality;
+    };
+    if(flag==="undo"){
+      if(!current) throw Error("此通道没有可撤销的操作");
+      return this.transaction(()=>{
+        this.db.prepare("DELETE FROM revisions WHERE id=?").run(current.id);
+        return latest()?.flags ?? original();
+      });
+    }
+    if(![0,1,2].includes(flag) || !(indices instanceof Uint32Array)) throw Error("无效标记");
+    const flags=current?.flags ?? original();
+    let changed=false;
+    for(const i of indices){
+      if(i>=flags.length) throw Error("样本超出范围");
+      if(flags[i]===flag || (flags[i]===2 && flag===1)) continue;
+      changed=true;
+      flags[i]=flag;
+    }
+    if(changed) this.db.prepare("INSERT INTO revisions(experiment,channel,flags) VALUES(?,?,?)").run(id,channel,flags);
+    return flags;
   }
   remove(id) {
     if (id===this.active?.id) throw Error("请先停止记录");

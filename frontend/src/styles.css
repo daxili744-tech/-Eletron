@@ -833,3 +833,10 @@ footer > small {
 .stats-panel details { border-top:1px solid var(--line); padding:12px 0 }
 .stats-panel summary { cursor:pointer; font-weight:bold }
 @media(max-width:900px){.stats-layout{grid-template-columns:1fr}.distribution{margin-bottom:14px}}
+.clean-plot { position:relative; overflow:hidden; background:#fff; }
+.clean-plot canvas { display:block; width:100%; height:340px; touch-action:none; cursor:crosshair; }
+.clean-plot div,.clean-plot span { position:absolute; top:0; left:0; pointer-events:none; }
+.clean-plot div { height:160px; background:#e2227233; }
+.clean-plot span { background:#ffffffdb; font-size:13px; padding:2px 6px; }
+.clean-plot span:last-child { top:180px; color:#147e76; }
+.cleaning fieldset { border:0; padding:0; margin:0; min-width:0; }

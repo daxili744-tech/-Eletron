@@ -5,7 +5,7 @@ import {visiblePoints} from "../wave";
 import { importExperiment, type Experiment } from "../../../shared/experiment";
 
 type Row = { calibration?:number; limits?:Record<string,(number|null)[]>; id:number; name:string; state:string; start:string; duration:number };
-export type Saved = { name:string; data:Experiment };
+export type Saved = { id:number; name:string; data:Experiment };
 export function Experiments({ready,open,onLimits}: {onLimits:(limits?: (number|null)[])=>void;ready:boolean;open:(record:Saved|null)=>void}) {
   const api=window.bridgeDoctor!;
   const [rows,setRows]=useState<Row[]>([]);
@@ -39,7 +39,7 @@ export function Experiments({ready,open,onLimits}: {onLimits:(limits?: (number|n
       if (action==="open" || (action==="stop" && result)) {
         const files=action==="open"?result:await api.records("open",result);
         const data=importExperiment(files.metaJson,files.dataCsv);
-        open({name:row?.name ?? updated.find(r=>r.id===result)!.name,data});
+        open({id:row?.id ?? result,name:row?.name ?? updated.find(r=>r.id===result)!.name,data});
         setShow(false);
       }
     } catch(e) {setNote(String(e))}
@@ -77,12 +77,17 @@ export function Experiments({ready,open,onLimits}: {onLimits:(limits?: (number|n
   </section>
 }
 
-export const SavedCharts=memo(function SavedCharts({data}:{data:Experiment}) {
+export const SavedCharts=memo(function SavedCharts({data:initial,id}:{data:Experiment;id:number}) {
+  const [data,setData]=useState(initial);
   const {range}=useView()!;
   const axes=useMemo(()=>channels(data),[data]);
   const [limits,setLimits]=useState<Record<string,number>>({});
   return <>
-    <Statistics axes={axes} limits={limits} adjust={(key,value)=>setLimits(prev=>{
+    <Statistics id={id} changed={(channel,quality)=>setData(prev=>{
+      const series=new Map(prev.series);
+      series.set(channel,{...series.get(channel)!,quality});
+      return {...prev,series};
+    })} axes={axes} limits={limits} adjust={(key,value)=>setLimits(prev=>{
       const next={...prev};
       if(value===undefined) delete next[key]; else next[key]=value;
       return next;
