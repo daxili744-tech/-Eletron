@@ -10,7 +10,7 @@ cpSync(dirname(electron),output,{recursive:true,filter:p=>!p.endsWith("default_a
 renameSync(join(output,"electron.exe"), join(output,"桥梁医生.exe"));
 mkdirSync(app,{recursive:true});
 writeFileSync(join(app,"package.json"), JSON.stringify({
-  name:"bridge-doctor",productName:"桥梁医生",version:"0.7.0",type:"module",main:"desktop/main.mjs"
+  name:"bridge-doctor",productName:"桥梁医生",version:"0.8.0",type:"module",main:"desktop/main.mjs"
 }));
 for (const p of ["desktop/wave-test.mjs","desktop/records.mjs","backend/dist/shared","desktop/main.mjs","desktop/preload.cjs","frontend/dist/desktop","backend/dist/backend/src"]) {
   cpSync(p,join(app,p),{recursive:true});

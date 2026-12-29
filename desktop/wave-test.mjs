@@ -51,6 +51,19 @@ export async function check() {
   const box=await measure(drag);
   const reset=await measure(()=>button("显示全部").click());
   if(el.dataset.window!=="0,3600000") throw Error("时间窗未还原");
+  button("频域分析").click();
+  const spectrum=()=>document.querySelector(".spectrum")?.textContent;
+  await wait(()=>spectrum()?.includes("主频 15.43 Hz"));
+  button("FFT 平均幅值").click();
+  await wait(()=>spectrum()?.includes("主频 15.43 Hz") && button("FFT 平均幅值").getAttribute("aria-pressed")==="true");
+  const plot=document.querySelector(".spectrum svg");
+  const bounds=plot.getBoundingClientRect();
+  plot.dispatchEvent(new PointerEvent("pointermove",{clientX:bounds.left+bounds.width/2,bubbles:true}));
+  await wait(()=>spectrum().includes("｜"));
+  plot.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+  await wait(()=>!button("全频段").disabled);
+  button("全频段").click();
+  await wait(()=>button("全频段").disabled);
   const slider=await measure(()=>{
     const input=document.querySelector(".rail input");
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"120000");
@@ -62,6 +75,7 @@ export async function check() {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"3599000");
     input.dispatchEvent(new Event("input",{bubbles:true}));
   });
+  await wait(()=>spectrum()?.includes("连续样本不足"));
   button("异常清洗").click();
   await wait(()=>document.querySelector(".cleaning"));
   const method=document.querySelector(".cleaning select");
@@ -79,5 +93,5 @@ export async function check() {
   await wait(()=>status().includes("已保存") && stats()!==original);
   button("撤销本通道").click();
   await wait(()=>status().includes("已撤销") && stats()===original);
-  return JSON.stringify({cleaning:true,zoom,pan,box,reset,slider});
+  return JSON.stringify({spectrum:true,cleaning:true,zoom,pan,box,reset,slider});
 }
